@@ -20,7 +20,7 @@ def chat_completion(
     model_name: str,
     temperature: float = 0.45,
     system_prompt: str = "",
-    num_ctx: int = 8192,
+    num_ctx: int = 4096,
 ) -> str:
     """Gọi Ollama /api/chat với think=False và fallback lọc thẻ <think>."""
     base_url = _get_ollama_base_url()
@@ -46,7 +46,7 @@ def chat_completion(
     }
 
     try:
-        resp = requests.post(chat_url, json=payload, timeout=300)
+        resp = requests.post(chat_url, json=payload, timeout=900)
         resp.raise_for_status()
     except requests.exceptions.ConnectionError as exc:
         raise RuntimeError(
@@ -55,7 +55,7 @@ def chat_completion(
         ) from exc
     except requests.exceptions.Timeout as exc:
         raise RuntimeError(
-            "Quá thời gian chờ phản hồi từ Ollama (timeout 300s). "
+            "Quá thời gian chờ phản hồi từ Ollama (timeout 900s). "
             "Hãy thử lại hoặc chọn model nhẹ hơn."
         ) from exc
     except requests.exceptions.RequestException as exc:
