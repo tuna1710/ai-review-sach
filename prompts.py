@@ -99,3 +99,53 @@ Yêu cầu đầu ra:
 ## 📱 Gói chia sẻ Mạng xã hội
 - **Caption Facebook / Threads:** (1 đoạn ngắn gọn, bắt mắt, khơi gợi thảo luận, đúng mức Spoiler)
 - **3 Câu trích dẫn đắt giá nhất từ sách:** (Chỉ lấy trích dẫn thật có trong Hồ sơ/bài review; nếu sách không có trích dẫn nguyên văn, tóm tắt 3 ý đắt giá nhất và ghi rõ là ý tóm lược)."""
+
+VIDEO_SCRIPT_TONE = "Kịch bản Video kể chuyện (Kiểu Thư Các - ~5 phút)"
+
+PROMPT_WRITE_VIDEO_SCRIPT = """Hãy viết một **kịch bản voiceover (lời thoại đọc thành tiếng) cho video review sách ~5 phút** bằng tiếng Việt (khoảng 1.100–1.300 chữ) cho cuốn "{book_title}" (Tác giả: {author}, Thể loại: {genre}).
+
+### Ràng buộc bắt buộc:
+- **Chế độ Spoiler:** {spoiler_policy}
+  *(Nếu là "Tuyệt đối KHÔNG Spoiler": cấm tuyệt đối tiết lộ cái kết, cú lật/twist cuối sách hoặc số phận nhân vật ở phần cuối. Nếu là "Phân tích sâu (Cho phép Spoiler)": được phép phân tích thẳng kết cục và tầng nghĩa sâu.)*
+- **Trung thực dữ liệu:** Mọi chi tiết, tên nhân vật, sự kiện và câu trích dẫn đều PHẢI lấy từ Hồ sơ Phân tích Sách, Bằng chứng nguyên văn hoặc Ghi chú người đọc dưới đây. Tuyệt đối không bịa thêm.
+- **Định dạng thuần văn xuôi để đọc thành tiếng:** KHÔNG dùng gạch đầu dòng, KHÔNG chia mục kiểu "Mở bài / Thân bài / Điểm trừ", KHÔNG chấm điểm `/10`, KHÔNG chào hỏi rườm rà ("Xin chào các bạn...").
+
+### Văn phong & Nhịp điệu tham khảo:
+{style_sample}
+
+### Hồ sơ Phân tích Sách:
+{dossier}
+
+### Bằng chứng nguyên văn truy xuất từ sách (RAG):
+{rag_evidence}
+
+### Ghi chú cá nhân của người đọc:
+{user_notes}
+
+---
+Hãy viết thành một bài văn xuôi liền mạch, giàu nhịp điệu đối xứng ("không phải là..., mà là...", "tưởng là..., hóa ra..."), đi qua đúng **4 nhịp** sau:
+1. **Hook nghịch lý tâm lý (2–3 câu đầu):** Mở thẳng vào một nghịch lý chạm đúng nỗi đau hoặc trải nghiệm chung của người nghe, rồi mới lồng tên sách "{book_title}" và tác giả "{author}" ("...là một cuốn sách tưởng như kể về..., nhưng càng đọc càng...").
+2. **Tóm tắt chọn lọc theo xung đột nội tâm:** Không kể lan man theo từng chương. Chỉ chọn 2–3 bước ngoặt tâm lý / bi kịch cốt lõi nhất của nhân vật để dẫn dắt cảm xúc.
+3. **Cú chạm đời sống hiện đại (xen kẽ sau mỗi tình tiết):** Dùng các câu nối tự nhiên (*"Điều ấy không hề xa lạ với đời sống hôm nay..."*, *"Có những người trong chúng ta..."*, *"Ngoài kia có rất nhiều..."*) để biến câu chuyện trong sách thành tấm gương soi chiếu áp lực, nỗi cô đơn hoặc cách ứng xử của người nghe ngoài đời thực.
+4. **Kết đọng triết lý & Lời nhắn dịu dàng:** Khép lại bằng mẫu cảm xúc *"Khép lại {book_title}, điều khiến ta day dứt nhất không phải là... mà là..."* và để lại một lời nhắc nhỏ, dịu dàng hướng về hành động trong đời sống."""
+
+PROMPT_REFINE_AND_SOCIAL_VIDEO = """Hãy hoàn thiện kịch bản voiceover review sách dưới đây và tạo gói Caption đăng TikTok / Reels / Shorts.
+
+### Yêu cầu chỉnh sửa từ Kiểm duyệt viên (nếu cần sửa):
+- Cần sửa lại theo góp ý: {needs_fix}
+- Hướng dẫn sửa cụ thể: {fix_instruction}
+- Chế độ Spoiler bắt buộc: {spoiler_policy}
+
+### Hồ sơ Phân tích Sách (để đối chiếu sự thật):
+{dossier}
+
+### Kịch bản bản nháp:
+{review_draft}
+
+---
+Yêu cầu đầu ra:
+1. Nếu `Cần sửa = Có`, hãy viết lại kịch bản hoàn chỉnh, khắc phục triệt để các lỗi được chỉ ra nhưng **giữ nguyên định dạng văn xuôi liền mạch để đọc voiceover** (tuyệt đối KHÔNG thêm gạch đầu dòng, KHÔNG thêm mục "Điểm trừ" hay chấm điểm `/10`). Nếu `Cần sửa = Không`, giữ nguyên nội dung kịch bản đã có.
+2. Ở cuối bài, thêm phân cách `---` và mục phụ lục:
+## 📱 Gói chia sẻ TikTok / Reels / Shorts
+- **Caption TikTok:** Viết đúng công thức: `[1 câu quote hoặc nghịch lý tâm lý mở đầu] + [2 câu tóm tắt gợi cảm xúc, đúng mức Spoiler] + [1 câu hỏi mở để người xem bình luận] + 4-5 hashtag phù hợp`.
+- **3 Câu đắt giá nhất để chèn text trên màn hình (Overlay Text):** (Lấy trích dẫn thật có trong Hồ sơ/kịch bản hoặc 3 câu nghịch lý súc tích nhất từ kịch bản)."""

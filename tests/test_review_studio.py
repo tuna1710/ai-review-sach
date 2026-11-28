@@ -114,6 +114,38 @@ class TestBookReviewStudio(unittest.TestCase):
         books_dir = bl.ensure_data_dirs()["books"]
         self.assertTrue(os.path.exists(os.path.join(books_dir, "sample_book_notes_chi_pheo.txt")))
 
+    def test_video_script_mode_uses_thucac_prompts(self):
+        import review_engine
+        from prompts import VIDEO_SCRIPT_TONE
+
+        prompts_seen = []
+
+        def fake_chat(prompt, model_name, temperature=0.45, system_prompt="", num_ctx=4096):
+            prompts_seen.append(prompt)
+            if "Trả về DUY NHẤT một JSON hợp lệ" in prompt:
+                return '{"score": 9, "hallucination_risk": false, "spoiler_leak": false, "issues": [], "fix_instruction": ""}'
+            return "Không phải là biến cố, mà là sự im lặng. Khép lại cuốn sách, ta học cách lắng nghe."
+
+        with patch("review_engine.chat_completion", side_effect=fake_chat):
+            gen = review_engine.generate_book_review(
+                book_title="Cây cam ngọt của tôi",
+                author="José Mauro de Vasconcelos",
+                book_file=None,
+                user_notes="Zezé là cậu bé nhạy cảm nhưng hay bị đánh mắng vì bị hiểu nhầm là hư.",
+                genre="Văn học / Tiểu thuyết",
+                review_tone=VIDEO_SCRIPT_TONE,
+                spoiler_policy="Tuyệt đối KHÔNG Spoiler (Cho người chưa đọc)",
+                read_mode="Đọc thông minh (Nhanh - tối đa 10 phần đại diện)",
+                model_name="qwen3:8b",
+                temperature=0.5,
+                enable_fact_critic=True,
+            )
+            results = list(gen)
+
+        self.assertTrue(any("Hoàn tất" in r[0] for r in results))
+        self.assertTrue(any("kịch bản voiceover" in p for p in prompts_seen))
+        self.assertTrue(any("Gói chia sẻ TikTok / Reels / Shorts" in p for p in prompts_seen))
+
 
 if __name__ == "__main__":
     unittest.main()

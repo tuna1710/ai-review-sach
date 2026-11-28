@@ -9,6 +9,7 @@ from book_loader import (
     list_style_sample_files,
     save_style_sample_file,
 )
+from prompts import VIDEO_SCRIPT_TONE
 from review_engine import DEFAULT_MODEL, generate_book_review
 
 GENRES = [
@@ -24,6 +25,7 @@ REVIEW_TONES = [
     "Gần gũi, tâm sự chân thành",
     "Thực dụng, chắt lọc bài học hành động",
     "Phản biện khắt khe, thẳng thắn",
+    VIDEO_SCRIPT_TONE,
 ]
 
 SPOILER_POLICIES = [

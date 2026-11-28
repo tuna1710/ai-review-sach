@@ -19,9 +19,12 @@ from prompts import (
     PROMPT_FACT_CRITIC,
     PROMPT_MAP_CHUNK,
     PROMPT_REFINE_AND_SOCIAL,
+    PROMPT_REFINE_AND_SOCIAL_VIDEO,
     PROMPT_SYNTHESIZE_DOSSIER,
     PROMPT_WRITE_REVIEW,
+    PROMPT_WRITE_VIDEO_SCRIPT,
     SYSTEM_REVIEWER,
+    VIDEO_SCRIPT_TONE,
 )
 
 DEFAULT_MODEL = os.getenv("MODEL_NAME", "qwen3:14b")
@@ -220,24 +223,37 @@ def generate_book_review(
 
         dossier_report = f"## 🔍 Hồ sơ Phân tích Sách\n\n{dossier_text}"
 
-        # Bước 3: Viết bản nháp Review
+        # Bước 3: Viết bản nháp Review / Kịch bản Video
+        is_video_script = (review_tone or "").strip() == VIDEO_SCRIPT_TONE or "Kịch bản Video" in (review_tone or "")
         yield (
-            "⏳ Bước 3/5: Đang viết bài Review theo giọng văn & văn mẫu đã chọn...",
+            "⏳ Bước 3/5: Đang viết Kịch bản Video kể chuyện..." if is_video_script else "⏳ Bước 3/5: Đang viết bài Review theo giọng văn & văn mẫu đã chọn...",
             "",
             dossier_report,
             None,
         )
-        write_prompt = PROMPT_WRITE_REVIEW.format(
-            book_title=clean_title,
-            author=clean_author,
-            genre=genre,
-            review_tone=review_tone,
-            spoiler_policy=spoiler_policy,
-            style_sample=style_sample,
-            dossier=dossier_text,
-            rag_evidence=rag_evidence,
-            user_notes=clean_notes or "(Không có)",
-        )
+        if is_video_script:
+            write_prompt = PROMPT_WRITE_VIDEO_SCRIPT.format(
+                book_title=clean_title,
+                author=clean_author,
+                genre=genre,
+                spoiler_policy=spoiler_policy,
+                style_sample=style_sample,
+                dossier=dossier_text,
+                rag_evidence=rag_evidence,
+                user_notes=clean_notes or "(Không có)",
+            )
+        else:
+            write_prompt = PROMPT_WRITE_REVIEW.format(
+                book_title=clean_title,
+                author=clean_author,
+                genre=genre,
+                review_tone=review_tone,
+                spoiler_policy=spoiler_policy,
+                style_sample=style_sample,
+                dossier=dossier_text,
+                rag_evidence=rag_evidence,
+                user_notes=clean_notes or "(Không có)",
+            )
         review_draft = chat_completion(
             write_prompt, chosen_model, float(temperature), SYSTEM_REVIEWER
         )
@@ -294,7 +310,8 @@ def generate_book_review(
             dossier_report,
             None,
         )
-        refine_prompt = PROMPT_REFINE_AND_SOCIAL.format(
+        refine_template = PROMPT_REFINE_AND_SOCIAL_VIDEO if is_video_script else PROMPT_REFINE_AND_SOCIAL
+        refine_prompt = refine_template.format(
             needs_fix=needs_fix,
             fix_instruction=fix_instruction,
             spoiler_policy=spoiler_policy,
