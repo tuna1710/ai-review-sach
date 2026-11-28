@@ -308,4 +308,5 @@ if __name__ == "__main__":
         user, password = raw_auth.split(":", 1)
         if user and password:
             auth_arg = (user, password)
-    app.launch(share=True, debug=True, auth=auth_arg)
+    share_flag = os.getenv("GRADIO_SHARE", "true").strip().lower() not in ("0", "false", "no")
+    app.launch(share=share_flag, debug=True, auth=auth_arg)
