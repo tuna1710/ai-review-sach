@@ -46,7 +46,7 @@ def chat_completion(
     }
 
     try:
-        resp = requests.post(chat_url, json=payload, timeout=900)
+        resp = requests.post(chat_url, json=payload, timeout=1200)
         resp.raise_for_status()
     except requests.exceptions.ConnectionError as exc:
         raise RuntimeError(
@@ -55,7 +55,7 @@ def chat_completion(
         ) from exc
     except requests.exceptions.Timeout as exc:
         raise RuntimeError(
-            "Quá thời gian chờ phản hồi từ Ollama (timeout 900s). "
+            "Quá thời gian chờ phản hồi từ Ollama (timeout 1200s). "
             "Hãy thử lại hoặc chọn model nhẹ hơn."
         ) from exc
     except requests.exceptions.RequestException as exc:
