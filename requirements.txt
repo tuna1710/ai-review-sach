@@ -1,0 +1,7 @@
+requests
+gradio
+numpy
+pymupdf
+ebooklib
+beautifulsoup4
+python-docx
